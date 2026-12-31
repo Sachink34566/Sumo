@@ -1,0 +1,69 @@
+@if (data(); as item) {
+  <section class="container mx-auto p-4 grid lg:grid-cols-2 gap-4">
+    <div>
+      <div class="bg-white rounded h-56 lg:h-[60vh]">
+        <img [src]="item.image[imageIndex()] | imageUrl" [alt]="item.name" class="w-full h-full object-scale-down" />
+      </div>
+      @if (item.image.length > 1) {
+        <div class="flex gap-4 my-4 p-1 overflow-x-auto scrollbar-none">
+          @for (image of item.image; track $index) {
+            <button type="button" (click)="imageIndex.set($index)" [attr.aria-label]="'Show image ' + ($index + 1)"
+              class="w-20 h-20 shrink-0 bg-white shadow-md rounded border-2"
+              [class.border-primary-200]="$index === imageIndex()" [class.border-transparent]="$index !== imageIndex()">
+              <img [src]="image | imageUrl" alt="" class="w-full h-full object-scale-down" />
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="lg:pl-7 text-base lg:text-lg">
+      <p class="bg-green-300 w-fit px-2 rounded-full">10 Min</p>
+      <h1 class="text-lg font-semibold lg:text-3xl">{{ item.name }}</h1>
+      <p>{{ item.unit }}</p>
+      <hr class="my-2" />
+      <p>Price</p>
+      <div class="flex items-center gap-2 lg:gap-4">
+        <p class="border border-green-600 px-4 py-2 rounded bg-green-50 font-semibold lg:text-xl">{{ item | finalPrice | rupees }}</p>
+        @if (item.discount) {
+          <p class="line-through">{{ item.price | rupees }}</p>
+          <p class="font-bold text-green-600 lg:text-2xl">{{ item.discount }}% <span class="text-base text-neutral-500">Discount</span></p>
+        }
+      </div>
+
+      @if (item.stock === 0) {
+        <p class="text-red-500 my-4">Out of Stock</p>
+      } @else {
+        <app-add-to-cart-button [product]="item" class="block my-4" />
+      }
+
+      <div class="my-4 grid gap-3">
+        <div>
+          <p class="font-semibold">Description</p>
+          <p class="text-base whitespace-pre-line">{{ item.description }}</p>
+        </div>
+        @for (detail of item.more_details | keyvalue; track detail.key) {
+          <div>
+            <p class="font-semibold">{{ detail.key }}</p>
+            <p class="text-base">{{ detail.value }}</p>
+          </div>
+        }
+      </div>
+
+      <h2 class="font-semibold">Why shop from Sumi?</h2>
+      @for (reason of reasons; track reason.title) {
+        <div class="flex items-center gap-4 my-4">
+          <img [src]="reason.image" alt="" class="w-20 h-20" />
+          <div class="text-sm">
+            <p class="font-semibold">{{ reason.title }}</p>
+            <p>{{ reason.text }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+} @else if (notFound()) {
+  <app-no-data text="Product not found" />
+} @else {
+  <app-loading class="block p-10" />
+}

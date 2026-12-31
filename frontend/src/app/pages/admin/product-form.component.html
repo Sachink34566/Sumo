@@ -1,0 +1,68 @@
+<form class="grid gap-4 p-3" [formGroup]="form" (ngSubmit)="save()">
+  <div class="grid gap-1">
+    <label for="productName" class="font-medium">Name</label>
+    <input id="productName" type="text" formControlName="name" placeholder="Enter product name" class="field" />
+  </div>
+  <div class="grid gap-1">
+    <label for="description" class="font-medium">Description</label>
+    <textarea id="description" formControlName="description" placeholder="Enter product description" rows="3" class="field resize-none"></textarea>
+  </div>
+
+  <div>
+    <p class="font-medium mb-1">Image</p>
+    <app-image-upload (uploaded)="addImage($event)" />
+    <div class="flex flex-wrap gap-4 mt-2">
+      @for (image of images(); track $index) {
+        <div class="h-20 w-20 bg-blue-50 border relative">
+          <button type="button" (click)="viewing.set(image)" class="w-full h-full" aria-label="View image">
+            <img [src]="image | imageUrl" alt="" class="w-full h-full object-scale-down" />
+          </button>
+          <button type="button" (click)="removeImage($index)" aria-label="Remove image"
+            class="absolute bottom-0 right-0 p-1 bg-red-600 rounded text-white flex"><app-icon name="delete" /></button>
+        </div>
+      }
+    </div>
+  </div>
+
+  <app-category-picker label="Category" [options]="catalog.categories()" [(selected)]="categories" />
+  <app-category-picker label="Sub Category" [options]="catalog.subCategories()" [(selected)]="subCategories" />
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <div class="grid gap-1">
+      <label for="unit" class="font-medium">Unit</label>
+      <input id="unit" type="text" formControlName="unit" placeholder="For example 500 g" class="field" />
+    </div>
+    <div class="grid gap-1">
+      <label for="stock" class="font-medium">Number of Stock</label>
+      <input id="stock" type="number" min="0" formControlName="stock" class="field" />
+    </div>
+    <div class="grid gap-1">
+      <label for="price" class="font-medium">Price (₹)</label>
+      <input id="price" type="number" min="0" step="0.01" formControlName="price" class="field" />
+    </div>
+    <div class="grid gap-1">
+      <label for="discount" class="font-medium">Discount (%)</label>
+      <input id="discount" type="number" min="0" max="100" formControlName="discount" class="field" />
+    </div>
+  </div>
+
+  @for (detail of details() | keyvalue; track detail.key) {
+    <div class="grid gap-1">
+      <label [for]="'detail-' + detail.key" class="font-medium">{{ detail.key }}</label>
+      <div class="flex gap-2">
+        <input #value type="text" [id]="'detail-' + detail.key" [value]="detail.value" (input)="setDetail(detail.key, value.value)" class="field" />
+        <button type="button" (click)="removeDetail(detail.key)" class="text-red-600" [attr.aria-label]="'Remove ' + detail.key">
+          <app-icon name="delete" [size]="22" /></button>
+      </div>
+    </div>
+  }
+  <div class="flex gap-2">
+    <input #field type="text" placeholder="Extra field name, for example Shelf life" aria-label="Extra field name" class="field"
+      (keydown.enter)="$event.preventDefault(); setDetail(field.value, ''); field.value = ''" />
+    <button type="button" (click)="setDetail(field.value, ''); field.value = ''" class="btn-outline whitespace-nowrap">Add Field</button>
+  </div>
+
+  <button class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Submit' }}</button>
+</form>
+
+@if (viewing()) { <app-view-image [url]="viewing()" (closed)="viewing.set('')" /> }

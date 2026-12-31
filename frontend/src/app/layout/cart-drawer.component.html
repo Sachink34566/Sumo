@@ -1,0 +1,48 @@
+<section class="bg-neutral-900 fixed inset-0 bg-opacity-70 z-50" role="dialog" aria-modal="true" aria-label="Cart">
+  <div class="bg-white w-full max-w-sm h-full ml-auto flex flex-col">
+    <div class="flex items-center p-4 shadow-md gap-3 justify-between">
+      <h2 class="font-semibold">Cart</h2>
+      <button type="button" (click)="close()" aria-label="Close cart"><app-icon name="close" [size]="25" /></button>
+    </div>
+
+    <div class="flex-1 overflow-auto bg-blue-50 p-2 flex flex-col gap-4">
+      @if (cart.items().length) {
+        <div class="flex items-center justify-between px-4 py-2 bg-blue-100 text-blue-600 rounded-full">
+          <p>Your total savings</p>
+          <p>{{ cart.originalPrice() - cart.totalPrice() | rupees }}</p>
+        </div>
+
+        <div class="bg-white rounded-lg p-4 grid gap-5">
+          @for (item of cart.items(); track item._id) {
+            <div class="flex w-full gap-4">
+              <img [src]="item.productId.image[0] | imageUrl" [alt]="item.productId.name" class="w-16 h-16 object-scale-down border rounded" />
+              <div class="flex-1 text-xs">
+                <p class="line-clamp-2">{{ item.productId.name }}</p>
+                <p class="text-neutral-500">{{ item.productId.unit }}</p>
+                <p class="font-semibold">{{ item.productId | finalPrice | rupees }}</p>
+              </div>
+              <app-add-to-cart-button [product]="item.productId" />
+            </div>
+          }
+        </div>
+
+        <app-bill />
+      } @else {
+        <div class="bg-white flex flex-col justify-center items-center p-4">
+          <img src="images/empty_cart.webp" alt="Your cart is empty" class="w-full object-scale-down" />
+          <button type="button" (click)="goTo('/')" class="bg-green-600 px-4 py-2 text-white rounded">Shop Now</button>
+        </div>
+      }
+    </div>
+
+    @if (cart.items().length) {
+      <div class="p-2">
+        <button type="button" (click)="goTo('/checkout')"
+          class="w-full bg-green-700 text-white px-4 py-4 font-bold rounded flex items-center justify-between">
+          <span>{{ cart.totalPrice() | rupees }}</span>
+          <span class="flex items-center gap-1">Proceed <app-icon name="caretRight" /></span>
+        </button>
+      </div>
+    }
+  </div>
+</section>

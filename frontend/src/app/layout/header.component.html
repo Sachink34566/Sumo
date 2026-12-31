@@ -1,0 +1,54 @@
+<header class="h-24 lg:h-20 shadow-md flex flex-col justify-center gap-1 bg-white">
+  <div class="container mx-auto items-center px-2 justify-between lg:flex" [class.flex]="!isSearchPage()" [class.hidden]="isSearchPage()">
+    <a routerLink="/">
+      <img src="images/logo.png" alt="Sumi home" class="w-[120px] lg:w-[170px]" />
+    </a>
+
+    <app-search class="hidden lg:block" [active]="isSearchPage()" />
+
+    <!-- Mobile -->
+    <a [routerLink]="auth.isLoggedIn() ? '/user' : '/login'" class="text-neutral-600 lg:hidden" aria-label="Account">
+      <app-icon name="user" [size]="26" />
+    </a>
+
+    <!-- Desktop -->
+    <div class="hidden lg:flex items-center gap-10">
+      @if (auth.isLoggedIn()) {
+        <div class="relative">
+          <button type="button" (click)="menuOpen.set(!menuOpen())" class="flex items-center gap-1" [attr.aria-expanded]="menuOpen()">
+            Account <app-icon [name]="menuOpen() ? 'triangleUp' : 'triangleDown'" [size]="25" />
+          </button>
+          @if (menuOpen()) {
+            <button type="button" class="fixed inset-0 cursor-default" (click)="menuOpen.set(false)" aria-label="Close menu"></button>
+            <div class="absolute right-0 top-12 bg-white rounded p-4 min-w-52 shadow-lg">
+              <app-user-menu (selected)="menuOpen.set(false)" />
+            </div>
+          }
+        </div>
+      } @else {
+        <a routerLink="/login" class="text-lg px-2">Login</a>
+      }
+
+      <button type="button" (click)="cartOpen.set(true)"
+        class="flex items-center gap-2 bg-green-800 hover:bg-green-700 px-3 py-2 rounded text-white">
+        <app-icon name="cartOutline" [size]="26" />
+        <span class="font-semibold text-sm text-left">
+          @if (cart.items().length) {
+            <span class="block">{{ cart.totalQty() }} Items</span>
+            <span class="block">{{ cart.totalPrice() | rupees }}</span>
+          } @else {
+            My Cart
+          }
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div class="container mx-auto px-2 lg:hidden">
+    <app-search [active]="isSearchPage()" />
+  </div>
+</header>
+
+@if (cartOpen()) {
+  <app-cart-drawer [drawer]="true" (closed)="cartOpen.set(false)" />
+}

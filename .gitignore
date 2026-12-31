@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+
+# Angular
+node_modules/
+dist/
+.angular/
+
+# Uploaded images
+uploads/
+
+# Secrets
+.env
+*.env
+appsettings.Production.json
+.github/modernize/

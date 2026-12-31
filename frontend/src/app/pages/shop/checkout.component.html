@@ -1,0 +1,40 @@
+<section class="container mx-auto p-4 flex flex-col lg:flex-row gap-5 justify-between">
+  <div class="w-full">
+    <h1 class="text-lg font-semibold">Choose your address</h1>
+    <div class="bg-white p-2 grid gap-4">
+      @for (address of addresses(); track address._id) {
+        <label class="border rounded p-3 flex items-start gap-3 hover:bg-blue-50 cursor-pointer">
+          <input type="radio" name="address" class="mt-1.5" [checked]="address._id === selectedId()" (change)="selectedId.set(address._id)" />
+          <span>
+            <span class="block">{{ address.address_line }}</span>
+            <span class="block">{{ address.city }}</span>
+            <span class="block">{{ address.state }}</span>
+            <span class="block">{{ address.country }} - {{ address.pincode }}</span>
+            <span class="block">{{ address.mobile }}</span>
+          </span>
+        </label>
+      }
+      <button type="button" (click)="formOpen.set(true)" class="h-16 bg-blue-50 border-2 border-dashed">Add address</button>
+    </div>
+  </div>
+
+  <div class="w-full max-w-md bg-white py-4 px-2">
+    <h2 class="text-lg font-semibold px-4">Summary</h2>
+    <app-bill />
+    <div class="flex flex-col gap-4 px-4">
+      <button type="button" (click)="payOnline()" [disabled]="!canOrder()"
+        class="py-2 px-4 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 rounded text-white font-semibold">Online Payment</button>
+      <button type="button" (click)="cashOnDelivery()" [disabled]="!canOrder()"
+        class="py-2 px-4 border-2 border-green-600 rounded font-semibold text-green-600 enabled:hover:bg-green-600 enabled:hover:text-white disabled:opacity-50">Cash on Delivery</button>
+      @if (!cart.items().length) {
+        <p class="text-sm text-neutral-500">Your cart is empty.</p>
+      } @else if (!selectedId()) {
+        <p class="text-sm text-neutral-500">Add an address to place the order.</p>
+      }
+    </div>
+  </div>
+</section>
+
+@if (formOpen()) {
+  <app-address-form (saved)="addressAdded($event)" (closed)="formOpen.set(false)" />
+}

@@ -1,0 +1,50 @@
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/poppins/latin-700.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  @apply bg-blue-50 text-neutral-700;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@layer components {
+  .field {
+    @apply w-full bg-blue-50 p-2 border rounded outline-none focus:border-primary-200;
+  }
+
+  .btn-submit {
+    @apply w-full bg-green-800 hover:bg-green-700 disabled:bg-gray-500 text-white py-2 rounded font-semibold tracking-wide;
+  }
+
+  .btn-primary {
+    @apply bg-primary-200 hover:bg-primary-100 disabled:bg-gray-300 py-2 px-4 rounded font-semibold;
+  }
+
+  .btn-outline {
+    @apply text-sm border border-primary-200 hover:bg-primary-200 px-3 py-1 rounded;
+  }
+
+  .overlay {
+    @apply fixed inset-0 z-50 bg-neutral-900 bg-opacity-70 p-4 flex overflow-auto;
+  }
+
+  .dialog {
+    @apply bg-white w-full p-4 rounded m-auto;
+  }
+}

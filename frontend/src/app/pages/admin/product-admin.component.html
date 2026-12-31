@@ -1,0 +1,46 @@
+<div class="p-2 bg-white shadow-md flex items-center justify-between gap-4">
+  <h1 class="font-semibold">Product</h1>
+  <label class="max-w-56 w-full bg-blue-50 px-3 flex items-center gap-3 py-1 rounded border focus-within:border-primary-200">
+    <app-icon name="search" [size]="22" />
+    <input #box type="search" placeholder="Search product here ..." aria-label="Search product" (input)="searchFor(box.value)"
+      class="w-full outline-none bg-transparent" />
+  </label>
+</div>
+
+<div class="p-4 bg-blue-50">
+  <div class="min-h-[55vh]">
+    <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-4">
+      @for (product of products(); track product._id) {
+        <div class="p-3 bg-white rounded flex flex-col">
+          <img [src]="product.image[0] | imageUrl" [alt]="product.name" class="w-full h-28 object-scale-down" />
+          <p class="line-clamp-2 font-medium text-sm">{{ product.name }}</p>
+          <p class="text-slate-500 text-sm">{{ product.unit }}</p>
+          <div class="grid grid-cols-2 gap-2 pt-2 mt-auto text-sm">
+            <button type="button" (click)="editing.set(product)" class="border py-1 border-green-600 bg-green-100 text-green-800 hover:bg-green-200 rounded">Edit</button>
+            <button type="button" (click)="deleting.set(product)" class="border py-1 border-red-600 bg-red-100 text-red-600 hover:bg-red-200 rounded">Delete</button>
+          </div>
+        </div>
+      }
+    </div>
+    @if (loaded() && !products().length) { <app-no-data text="No products found" /> }
+  </div>
+
+  <div class="flex items-center justify-between my-4">
+    <button type="button" (click)="goTo(page() - 1)" [disabled]="page() === 1" class="btn-outline disabled:opacity-40">Previous</button>
+    <span>{{ page() }} / {{ totalPage() }}</span>
+    <button type="button" (click)="goTo(page() + 1)" [disabled]="page() >= totalPage()" class="btn-outline disabled:opacity-40">Next</button>
+  </div>
+</div>
+
+@if (editing(); as product) {
+  <section class="overlay" role="dialog" aria-modal="true">
+    <div class="dialog max-w-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold">Edit Product</h2>
+        <button type="button" (click)="editing.set(null)" aria-label="Close"><app-icon name="close" [size]="25" /></button>
+      </div>
+      <app-product-form [product]="product" (saved)="productSaved()" />
+    </div>
+  </section>
+}
+@if (deleting()) { <app-confirm-box (confirmed)="remove()" (cancelled)="deleting.set(null)" /> }
